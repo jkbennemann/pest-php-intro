@@ -2,17 +2,21 @@
 theme: seriph
 title: Pest on Laravel 13
 info: PHP Guild — testing in PHP. PestPHP and what it adds over PHPUnit.
-class: text-center
+layout: cover
 transition: slide-left
 mdc: true
+fonts:
+  sans: Nunito
+  mono: Fira Code
+  weights: '400,600,700,800'
 ---
 
 # Pest on Laravel 13
 
 ### What it is, and what it adds over PHPUnit
 
-<div class="pt-8 opacity-70">
-PHP Guild · team.blue
+<div class="pt-8 opacity-80">
+PHP Guild · testing in PHP
 </div>
 
 <!--

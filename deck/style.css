@@ -1,0 +1,135 @@
+/* ------------------------------------------------------------------ *
+ *  team.blue Slidev theme layer
+ *  Brand: navy #1c3f6e · cyan #16ace2 · rounded geometric sans (Nunito)
+ *  Fonts are pulled in via the `fonts:` block in slides.md frontmatter.
+ * ------------------------------------------------------------------ */
+
+:root {
+  --tb-navy: #1c3f6e;
+  --tb-cyan: #16ace2;
+  --tb-ink: #1f2a44;
+  --tb-muted: #64748b;
+}
+
+/* --- Base (light) slides ------------------------------------------ */
+.slidev-layout {
+  font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  color: var(--tb-ink);
+}
+
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3,
+.slidev-layout h4 {
+  font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--tb-navy);
+}
+
+/* A cyan accent rule under every slide title */
+.slidev-layout h1 {
+  position: relative;
+  padding-bottom: 0.2em;
+}
+.slidev-layout h1::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2.4rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tb-cyan);
+}
+/* The left-aligned accent reads as stray under a centered title — hide it there. */
+.slidev-layout.cover h1::after,
+.slidev-layout.statement h1::after,
+.slidev-layout.center h1::after {
+  display: none;
+}
+
+.slidev-layout a {
+  color: var(--tb-cyan);
+  text-underline-offset: 3px;
+}
+.slidev-layout strong {
+  color: var(--tb-navy);
+  font-weight: 800;
+}
+
+/* Inline code + fenced blocks: subtle navy framing */
+.slidev-layout :not(pre) > code {
+  color: var(--tb-navy);
+  background: rgba(28, 63, 110, 0.07);
+  padding: 0.12em 0.36em;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.slidev-layout pre {
+  border: 1px solid rgba(28, 63, 110, 0.12);
+  border-radius: 12px;
+}
+
+/* --- Navy "feature" slides (cover / section / statement) ---------- */
+.slidev-layout.tb-navy {
+  background-color: var(--tb-navy);
+  background-image: radial-gradient(circle at 82% 18%, rgba(22, 172, 226, 0.28), transparent 46%);
+  color: #fff;
+}
+.slidev-layout.tb-navy h1,
+.slidev-layout.tb-navy h2,
+.slidev-layout.tb-navy h3 {
+  color: #fff;
+}
+.slidev-layout.tb-navy h1::after {
+  background: var(--tb-cyan);
+}
+.slidev-layout.tb-navy strong {
+  color: var(--tb-cyan);
+}
+.slidev-layout.tb-navy a {
+  color: var(--tb-cyan);
+}
+.slidev-layout.tb-navy :not(pre) > code {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+/* Statement second line pops in cyan */
+.slidev-layout.statement.tb-navy h2 {
+  color: var(--tb-cyan);
+  font-weight: 700;
+}
+
+/* --- Cover --------------------------------------------------------- */
+.tb-cover .tb-brand {
+  position: absolute;
+  top: 2.2rem;
+  left: 2.6rem;
+  font-size: 1.6rem;
+}
+
+/* --- Section ------------------------------------------------------- */
+.tb-section .tb-brand {
+  position: absolute;
+  top: 2rem;
+  left: 2.4rem;
+  font-size: 1.15rem;
+  opacity: 0.85;
+}
+
+/* --- Footer (content slides only, via default layout) ------------- */
+.tb-footer {
+  position: absolute;
+  left: 1.8rem;
+  right: 1.8rem;
+  bottom: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--tb-muted);
+}
+.tb-footer .tb-logo {
+  font-size: 0.95rem;
+}
