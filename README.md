@@ -14,8 +14,9 @@ upgrades, partner-tier discounts and billing intervals.
 ## Quick start
 
 ```bash
+git clone https://github.com/jkbennemann/pest-php-intro && cd pest-php-intro
 make setup     # composer install + migrate --seed + npm install + Playwright Chromium
-make test      # the whole suite — 39 tests incl. real browser tests
+make test      # the whole suite — 52 tests (51 green + 1 skipped live contract)
 ```
 
 Requirements: PHP 8.3+, Composer, Node 18+. Coverage-based features (mutation testing) use the

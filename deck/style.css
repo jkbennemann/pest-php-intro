@@ -76,6 +76,10 @@
   border: 1px solid rgba(28, 63, 110, 0.12);
   border-radius: 12px;
 }
+/* Code stays left-aligned even inside centered layouts (e.g. the closing slide). */
+.slidev-layout .slidev-code {
+  text-align: left;
+}
 
 /* --- Navy "feature" slides (cover / section / statement) ---------- */
 .slidev-layout.tb-navy {

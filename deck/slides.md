@@ -783,13 +783,19 @@ class: text-center
 The whole demo repo is yours to clone:
 
 ```bash
-git clone <repo-url> && cd pest-laravel13-talk
+git clone https://github.com/jkbennemann/pest-php-intro && cd pest-php-intro
 make setup     # deps + db + Playwright
-make test      # 39 green, incl. real browser tests
+make test      # 51 green + 1 skipped (live contract), incl. real browser tests
 make mutate    # 92.86% → fix it live → 100%
 ```
 
-<div class="pt-8 opacity-90">
+<div class="pt-6 text-xl">
+
+🔗 **github.com/jkbennemann/pest-php-intro**
+
+</div>
+
+<div class="pt-4 opacity-90">
 
 📖 [pestphp.com/docs](https://pestphp.com/docs) · Pest 4 · Laravel 13
 
