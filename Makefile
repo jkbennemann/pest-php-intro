@@ -4,7 +4,7 @@
 
 HERD ?= herd
 
-.PHONY: setup test parallel types arch browser contract mutate deck serve
+.PHONY: setup test parallel types arch browser contract mutate deck pdf serve
 
 ## Install everything (PHP deps, DB, Playwright browser)
 setup:
@@ -44,6 +44,10 @@ mutate:
 ## Run the Slidev deck at http://localhost:3030
 deck:
 	cd deck && npm install && npm run dev
+
+## Export the deck to deck/pest-php-intro.pdf (light mode, with click steps)
+pdf:
+	cd deck && npm run export
 
 ## Boot the app so you can click through /plans live
 serve:

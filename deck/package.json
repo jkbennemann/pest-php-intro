@@ -1,11 +1,11 @@
 {
-  "name": "pest-laravel13-talk-deck",
+  "name": "pest-php-intro-deck",
   "type": "module",
   "private": true,
   "scripts": {
     "dev": "slidev --open",
     "build": "slidev build",
-    "export": "slidev export"
+    "export": "slidev export --with-clicks --output pest-php-intro.pdf"
   },
   "dependencies": {
     "@slidev/cli": "latest",
