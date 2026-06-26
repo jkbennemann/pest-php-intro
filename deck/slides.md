@@ -15,7 +15,7 @@ fonts:
 
 ### What it is, and what it adds over PHPUnit
 
-<div class="pt-8 opacity-80">
+<div class="pt-8 opacity-90">
 PHP Guild · testing in PHP
 </div>
 
@@ -195,7 +195,7 @@ it('charges the prorated difference on an upgrade', function (
 ]);
 ```
 
-<div v-click class="pt-2 text-sm opacity-80">
+<div v-click class="pt-2 text-sm opacity-90">
 
 One test, six named scenarios — each is its own line in the output. The PHPUnit equivalent is a `@dataProvider` method + `assertEquals` soup.
 
@@ -264,7 +264,7 @@ it('subscribes a customer to a plan', function (Interval $interval, string $pric
 ]);
 ```
 
-<div v-click class="text-sm opacity-80 pt-2">
+<div v-click class="text-sm opacity-90 pt-2">
 
 Same `$this->postJson`, `assertDatabaseHas`, factories you know — plus `beforeEach()` and datasets.
 
@@ -314,13 +314,13 @@ Architecture tests **encode the whiteboard**: dependencies point inward, and the
 <div class="flex flex-col items-center pt-3">
 <div style="border:3px solid #e11d48; border-radius:18px; padding:14px 20px; background:rgba(225,29,72,0.05); width:680px;">
 <div style="color:#be123c; font-weight:700;">Infrastructure · adapters (outer ring)</div>
-<div style="font-size:0.8rem; color:#64748b; margin-bottom:10px;"><code>FrankfurterExchangeRateProvider</code> — implements the port · speaks HTTP</div>
+<div style="font-size:0.8rem; color:#475569; margin-bottom:10px;"><code>FrankfurterExchangeRateProvider</code> — implements the port · speaks HTTP</div>
 <div style="border:3px solid #059669; border-radius:14px; padding:14px 20px; background:rgba(5,150,105,0.06);">
 <div style="color:#047857; font-weight:700;">Domain core</div>
-<div style="font-size:0.8rem; color:#64748b; margin-bottom:10px;"><code>Money · PriceConverter</code> — pure logic, no framework, no vendor</div>
+<div style="font-size:0.8rem; color:#475569; margin-bottom:10px;"><code>Money · PriceConverter</code> — pure logic, no framework, no vendor</div>
 <div style="border:2px dashed #d97706; border-radius:10px; padding:10px 16px; background:rgba(217,119,6,0.06);">
 <div style="color:#b45309; font-weight:700; font-size:0.92rem;">Port · interface — owned by the core</div>
-<div style="font-size:0.78rem; color:#64748b;"><code>ExchangeRateProvider</code> — defined here; the adapter outside implements it</div>
+<div style="font-size:0.78rem; color:#475569;"><code>ExchangeRateProvider</code> — defined here; the adapter outside implements it</div>
 </div>
 </div>
 </div>
@@ -699,7 +699,7 @@ The catch with both: test isolation — flaky, order-dependent tests surface imm
 
 </div>
 
-<div v-click class="pt-6 text-center opacity-80">
+<div v-click class="pt-6 text-center opacity-90">
 
 `./vendor/bin/pest --init` converts a project; `pest --drift` helps migrate PHPUnit files.
 
@@ -788,7 +788,7 @@ make test      # 39 green, incl. real browser tests
 make mutate    # 92.86% → fix it live → 100%
 ```
 
-<div class="pt-8 opacity-70">
+<div class="pt-8 opacity-90">
 
 📖 [pestphp.com/docs](https://pestphp.com/docs) · Pest 4 · Laravel 13
 

@@ -7,8 +7,8 @@
 :root {
   --tb-navy: #1c3f6e;
   --tb-cyan: #16ace2;
-  --tb-ink: #1f2a44;
-  --tb-muted: #64748b;
+  --tb-ink: #16233f;
+  --tb-muted: #475569; /* slate-600 — ~7.4:1 on white (AAA) */
 }
 
 /* --- Base (light) slides ------------------------------------------ */
@@ -127,9 +127,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.68rem;
-  color: var(--tb-muted);
+  font-size: 0.74rem;
+  color: #334155; /* slate-700 — readable at small size */
 }
 .tb-footer .tb-logo {
   font-size: 0.95rem;
+}
+
+/* De-emphasised (non-highlighted) code lines: Slidev dims to 0.3, which is
+   near-invisible on a projector. Keep them readable as context. */
+.slidev-code .slidev-code-dishonored {
+  opacity: 0.5;
 }
