@@ -307,19 +307,21 @@ arch() turns those review comments into millisecond tests. PHPUnit has nothing l
 
 Architecture tests **encode the whiteboard**: dependencies point inward, and they fail the build when they don't.
 
-```text
-  ┌──────────────────────────────────────────────────┐
-  │ Infrastructure   FrankfurterExchangeRateProvider  │  knows the vendor + HTTP
-  │     │ implements                                  │
-  │  ┌──▼─────────────────────────────────────────┐  │
-  │  │ Port   ExchangeRateProvider  (interface)    │  │
-  │  │  ┌───────────────────────────────────────┐  │  │
-  │  │  │ Domain   Money · PriceConverter        │  │  │  pure — depends only on the port
-  │  │  └───────────────────────────────────────┘  │  │
-  │  └─────────────────────────────────────────────┘ │
-  └──────────────────────────────────────────────────┘
-        dependencies point inward  ──▶  arch() makes it law
-```
+<div class="flex flex-col items-center pt-4">
+<div style="border:3px solid #e11d48; border-radius:18px; padding:14px 20px; background:rgba(225,29,72,0.05); width:640px;">
+<div style="color:#be123c; font-weight:700;">Infrastructure · adapter</div>
+<div style="font-size:0.8rem; color:#64748b; margin-bottom:10px;"><code>FrankfurterExchangeRateProvider</code> — the only class that knows the vendor + speaks HTTP</div>
+<div style="border:3px solid #d97706; border-radius:14px; padding:14px 20px; background:rgba(217,119,6,0.05);">
+<div style="color:#b45309; font-weight:700;">Port · interface</div>
+<div style="font-size:0.8rem; color:#64748b; margin-bottom:10px;"><code>ExchangeRateProvider</code> — the contract the domain defines</div>
+<div style="border:3px solid #059669; border-radius:10px; padding:14px 20px; background:rgba(5,150,105,0.06);">
+<div style="color:#047857; font-weight:700;">Domain · pure core</div>
+<div style="font-size:0.8rem; color:#64748b;"><code>Money · PriceConverter</code> — no framework, no vendor</div>
+</div>
+</div>
+</div>
+<div class="pt-5 text-lg" style="max-width:680px; text-align:center;">Dependencies point <strong>inward</strong> ⟶ outer layers know inner ones, never the reverse — and <code>arch()</code> makes it law.</div>
+</div>
 
 <!--
 For colleagues already doing DDD or hexagonal/ports-and-adapters: this is where Pest
