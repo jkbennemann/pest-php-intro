@@ -2,6 +2,7 @@
 theme: seriph
 title: Pest on Laravel 13
 info: PHP Guild — testing in PHP. PestPHP and what it adds over PHPUnit.
+colorSchema: light
 layout: cover
 transition: slide-left
 mdc: true

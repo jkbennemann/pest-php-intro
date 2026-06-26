@@ -11,7 +11,13 @@
   --tb-muted: #475569; /* slate-600 — ~7.4:1 on white (AAA) */
 }
 
-/* --- Base (light) slides ------------------------------------------ */
+/* --- Base (light) slides ------------------------------------------ *
+ * The team.blue theme is light-only (navy/ink on white). Pin the canvas
+ * white so a dark-mode system setting can never wash out the dark text. */
+#slidev-app,
+.slidev-layout {
+  background-color: #ffffff;
+}
 .slidev-layout {
   font-family: 'Nunito', ui-sans-serif, system-ui, sans-serif;
   color: var(--tb-ink);
