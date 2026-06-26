@@ -124,6 +124,12 @@
   opacity: 0.85;
 }
 
+/* Reserve space at the bottom of content slides so flowing content never
+   collides with the absolutely-positioned footer. */
+.slidev-layout.tb-default {
+  padding-bottom: 2.6rem;
+}
+
 /* --- Footer (content slides only, via default layout) ------------- */
 .tb-footer {
   position: absolute;
