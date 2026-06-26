@@ -16,7 +16,7 @@ use Tests\TestCase;
 */
 
 uses(TestCase::class, RefreshDatabase::class)->in('Feature', 'Browser');
-uses(TestCase::class)->in('Unit');
+uses(TestCase::class)->in('Unit', 'Contract');
 
 /*
 |--------------------------------------------------------------------------

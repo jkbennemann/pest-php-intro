@@ -302,6 +302,215 @@ arch() turns those review comments into millisecond tests. PHPUnit has nothing l
 -->
 
 ---
+
+# For the DDD / hexagonal folks 🛠️
+
+Architecture tests **encode the whiteboard**: dependencies point inward, and they fail the build when they don't.
+
+```text
+  ┌──────────────────────────────────────────────────┐
+  │ Infrastructure   FrankfurterExchangeRateProvider  │  knows the vendor + HTTP
+  │     │ implements                                  │
+  │  ┌──▼─────────────────────────────────────────┐  │
+  │  │ Port   ExchangeRateProvider  (interface)    │  │
+  │  │  ┌───────────────────────────────────────┐  │  │
+  │  │  │ Domain   Money · PriceConverter        │  │  │  pure — depends only on the port
+  │  │  └───────────────────────────────────────┘  │  │
+  │  └─────────────────────────────────────────────┘ │
+  └──────────────────────────────────────────────────┘
+        dependencies point inward  ──▶  arch() makes it law
+```
+
+<!--
+For colleagues already doing DDD or hexagonal/ports-and-adapters: this is where Pest
+shines. The diagram is the classic onion — domain in the centre, ports around it,
+adapters on the outside. The rule everyone agrees to verbally ("the domain mustn't know
+the vendor") is exactly what arch() pins down. Next slide: the actual rules.
+-->
+
+---
+
+# The rules that hold the design together
+
+```php {all|1-3|5-7|9-11|13-15}{maxHeight:'360px'}
+arch('the domain core depends on no framework facade and no vendor')
+    ->expect('App\Billing')
+    ->not->toUse(['App\Infrastructure', 'Illuminate\Support\Facades']);
+
+arch('ports are interfaces')
+    ->expect('App\Billing\Ports')
+    ->toBeInterfaces();
+
+arch('vendor adapters implement a port')
+    ->expect('App\Infrastructure\Billing\FrankfurterExchangeRateProvider')
+    ->toImplement('App\Billing\Ports\ExchangeRateProvider');
+
+arch('only adapters may touch the HTTP client')   // 👈 the keystone
+    ->expect('Illuminate\Support\Facades\Http')
+    ->toOnlyBeUsedIn('App\Infrastructure');
+```
+
+<div v-click class="pt-2 text-center text-xl">
+
+The last rule guarantees **every external call has exactly one seam** — mockable, swappable, testable.
+
+</div>
+
+<!--
+Walk the four rules. The keystone is the last one: nobody anywhere can call Http
+except inside an adapter. That single rule is what makes API integrations safe to test,
+which is the perfect bridge to the next section.
+-->
+
+---
+layout: section
+---
+
+# Integrating external APIs
+## without fearing the vendor
+
+<!--
+Bridge. Because of that last arch rule, every vendor lives behind one adapter.
+Now: how do we make sure a vendor's accidental breaking change can't reach prod silently?
+-->
+
+---
+
+# One vendor, one seam
+
+```php {all|1-9|11-16|18-19}{maxHeight:'380px'}
+// 1. The PORT — what the domain needs (no vendor in sight)
+interface ExchangeRateProvider {
+    public function rateFor(string $currencyCode): float;
+}
+
+// 2. The ADAPTER — the only class that knows the vendor + speaks HTTP
+final readonly class FrankfurterExchangeRateProvider implements ExchangeRateProvider {
+    public function rateFor(string $currencyCode): float {
+        $response = Http::baseUrl($this->baseUrl)
+            ->get('/latest', ['base' => 'EUR', 'symbols' => $currencyCode])
+            ->throw();
+
+        $rate = $response->json("rates.{$currencyCode}");
+        if (! is_numeric($rate)) {
+            throw new RuntimeException('… the vendor contract may have changed.');
+        }
+        return (float) $rate;
+    }
+}
+
+// 3. Wire it once
+$this->app->bind(ExchangeRateProvider::class, FrankfurterExchangeRateProvider::class);
+```
+
+<!--
+Show the shape: port, adapter, one-line binding. The adapter is the only place that
+parses the vendor payload and the only place that can break when the vendor changes.
+-->
+
+---
+
+# Three layers of testing the integration
+
+<div class="grid grid-cols-3 gap-4 pt-4 text-sm">
+<div v-click>
+
+### 🟢 Domain
+**Fake the port**
+```php
+new PriceConverter(
+  new FakeExchangeRateProvider(
+    ['USD' => 1.10]
+  )
+);
+```
+Fast, offline, deterministic. No HTTP at all.
+
+</div>
+<div v-click>
+
+### 🟡 Adapter
+**`Http::fake()`**
+```php
+Http::fake([
+  'api.frankfurter.app/*' =>
+    Http::response(
+      ['rates' => ['USD' => 1.08]]
+    ),
+]);
+```
+Pins how we parse the payload.
+
+</div>
+<div v-click>
+
+### 🔴 Contract
+**Hit the real API**
+```php
+Http::get('…/latest?…')
+  // asserts rates.USD
+  // still exists
+  ->group('contract')
+```
+Catches vendor breaking changes.
+
+</div>
+</div>
+
+<div v-click class="pt-6 text-center">
+
+Everyday CI runs 🟢 + 🟡 (fast, offline). The 🔴 contract test runs **nightly**, on its own.
+
+</div>
+
+<!--
+The mental model to leave them with. Most teams only do the middle one (Http::fake) and
+think they're covered — but a fake can't notice the vendor changed. The contract test is
+the missing layer. Keep it out of per-PR CI (network = flaky); run it nightly and alert.
+-->
+
+---
+
+# A vendor breaks the contract — who notices?
+
+<div class="grid grid-cols-2 gap-6 text-sm">
+<div>
+
+**The accident:** vendor renames `rates` → `conversion_rates` in a patch release.
+
+Our `Http::fake()` tests still pass — they fake the *old* shape. 😱
+
+</div>
+<div v-click>
+
+```php
+it('fails loudly when the vendor drops
+    the rates field by mistake', function () {
+    Http::fake([/* conversion_rates */]);
+
+    app(ExchangeRateProvider::class)
+        ->rateFor('USD');
+})->throws(RuntimeException::class);
+```
+
+The adapter **defends** itself: no field → throw, never a silent `0.0`.
+
+</div>
+</div>
+
+<div v-click class="pt-4 text-center text-lg">
+
+🔴 The nightly **contract test** is what turns red against the real API — *before* a customer is mischarged.
+
+</div>
+
+<!--
+The punchline of the whole section. Two defenses: (1) the adapter validates the shape and
+throws instead of silently returning garbage; (2) the contract test exercises the real API
+on a schedule so you find out from a red build, not from a billing incident.
+-->
+
+---
 layout: statement
 ---
 

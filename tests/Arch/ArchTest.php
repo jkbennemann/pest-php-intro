@@ -41,3 +41,35 @@ arch('billing enums are backed enums')
 
 // A bundled preset bans a whole category of smells in one line.
 arch()->preset()->php();
+
+/*
+ |--------------------------------------------------------------------------
+ | Hexagonal architecture / ports & adapters
+ |--------------------------------------------------------------------------
+ | These encode the design decisions a DDD / hexagonal team makes on a
+ | whiteboard — and make the build fail the moment a dependency points the
+ | wrong way. Together they guarantee a single, testable seam to every vendor.
+ */
+
+arch('the domain core depends on no framework facade and no vendor adapter')
+    ->expect('App\Billing')
+    ->not->toUse(['App\Http', 'App\Infrastructure', 'Illuminate\Http', 'Illuminate\Support\Facades']);
+
+arch('ports are interfaces')
+    ->expect('App\Billing\Ports')
+    ->toBeInterfaces();
+
+arch('vendor adapters implement a port')
+    ->expect('App\Infrastructure\Billing\FrankfurterExchangeRateProvider')
+    ->toImplement('App\Billing\Ports\ExchangeRateProvider');
+
+// The keystone for safe API integrations: nothing may call the HTTP client
+// except an adapter, so EVERY external call has one mockable, contract-tested seam.
+arch('only adapters may touch the HTTP client')
+    ->expect('Illuminate\Support\Facades\Http')
+    ->toOnlyBeUsedIn('App\Infrastructure');
+
+// Dependencies point inward: the wiring layer may know the adapter, the domain may not.
+arch('the concrete adapter is referenced only where it is wired up')
+    ->expect('App\Infrastructure\Billing\FrankfurterExchangeRateProvider')
+    ->toOnlyBeUsedIn('App\Providers');

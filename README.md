@@ -31,6 +31,8 @@ Xdebug or PCOV instead.
 | **Expectations + datasets** | `make test` | `tests/Unit/ProrationCalculatorTest.php` — 6 pricing scenarios as one readable test. PHPUnit needs a `@dataProvider` + `assertEquals`. |
 | **Custom expectations** | `make test` | `expect()->toBeMoney()` / `toBePositiveMrr()` defined once in `tests/Pest.php`. No PHPUnit equivalent without `Constraint` classes. |
 | **Architecture tests** | `make arch` | `tests/Arch/ArchTest.php` enforces domain boundaries (`App\Billing` can't depend on HTTP), strict types, no `dd()`. Maps directly to our `domains/` layout. |
+| **Hexagonal rules** | `make arch` | Same file: ports are interfaces, adapters implement them, **only adapters may call `Http`** — dependencies point inward. The whiteboard, enforced. |
+| **API contract testing** | `make contract` | `tests/Contract/` hits the **real** vendor API to verify its response shape still matches what our adapter reads — catches a vendor's accidental breaking change. |
 | **Mutation testing** | `make mutate` | A 100%-line-covered suite still scores **92.86%** — one mutant survives. PHPUnit can't tell you this. |
 | **Type coverage** | `make types` | 100% typed params/returns/properties, no tests executed. |
 | **Browser testing (Pest 4)** | `make browser` | `tests/Browser/PlanSelectionTest.php` drives real Chromium via Playwright — clicks, device simulation, `assertNoSmoke()`. The thing PHPUnit fundamentally cannot do. |
@@ -58,17 +60,41 @@ Re-run `make mutate` → **Score: 100.00%**. Coverage said "done"; mutation test
 ## Project map
 
 ```
-app/Billing/            Money (readonly VO), Interval & PartnerTier enums, ProrationCalculator (pure logic)
-app/Models/             Plan, Customer, Subscription
-app/Http/Controllers/   PlanController (catalogue page), SubscriptionController (POST /api/subscriptions)
-resources/views/        plans.blade.php — the page the browser test drives (has a JS interval toggle)
-tests/Pest.php          uses() bindings, custom expectations, named datasets
-tests/Unit/             ProrationCalculatorTest, MoneyTest, PlanPricingTest
-tests/Feature/          PlanCatalogueTest, SubscribeToPlanTest
-tests/Arch/             ArchTest
-tests/Browser/          PlanSelectionTest  (Pest 4 + Playwright)
-deck/                   Slidev presentation (slides.md)
+app/Billing/                       Domain core — Money (readonly VO), Interval & PartnerTier enums,
+                                   ProrationCalculator & PriceConverter (pure logic)
+app/Billing/Ports/                 ExchangeRateProvider — the hexagonal PORT (interface)
+app/Infrastructure/Billing/        FrankfurterExchangeRateProvider — the ADAPTER (the only HTTP caller)
+app/Models/                        Plan, Customer, Subscription
+app/Http/Controllers/              PlanController (catalogue page), SubscriptionController (POST /api/subscriptions)
+resources/views/                   plans.blade.php — the page the browser test drives (JS interval toggle)
+tests/Pest.php                     uses() bindings, custom expectations, named datasets
+tests/Fakes/                       FakeExchangeRateProvider — in-memory adapter for fast tests
+tests/Unit/                        ProrationCalculatorTest, MoneyTest, PlanPricingTest, PriceConverterTest
+tests/Feature/                     PlanCatalogueTest, SubscribeToPlanTest, ExchangeRateAdapterTest
+tests/Arch/                        ArchTest — boundaries + hexagonal/ports-and-adapters rules
+tests/Contract/                    ExchangeRateApiContractTest — live vendor contract (skipped by default)
+tests/Browser/                     PlanSelectionTest  (Pest 4 + Playwright)
+deck/                              Slidev presentation (slides.md)
 ```
+
+## Hexagonal architecture + safe API integrations
+
+The exchange-rate feature is a deliberate **ports & adapters** slice:
+
+- **Port** (`app/Billing/Ports/ExchangeRateProvider.php`) — the interface the domain depends on.
+- **Adapter** (`app/Infrastructure/Billing/FrankfurterExchangeRateProvider.php`) — the only class that
+  knows the vendor URL and parses its payload; the only class allowed to call `Http`.
+- **Architecture tests** make that law: `arch('only adapters may touch the HTTP client')`. So every
+  external call has exactly one mockable, contract-tested seam.
+
+That seam is tested at three levels:
+
+1. **Domain** — fake the port (`tests/Unit/PriceConverterTest.php`): fast, offline, deterministic.
+2. **Adapter** — `Http::fake()` (`tests/Feature/ExchangeRateAdapterTest.php`): pins how we parse the payload,
+   including failing loudly when the vendor drops a field.
+3. **Contract** — the **real** API (`tests/Contract/`): asserts the vendor still returns `rates.<code>`.
+   Skipped by default; run nightly with `make contract`. **This is what catches a vendor's accidental
+   breaking change before your customers do.**
 
 ## The slide deck
 
@@ -96,10 +122,11 @@ Export a PDF fallback for screen-sharing: `cd deck && npm run export` (installs 
 ## Command cheat-sheet
 
 ```bash
-make test            # full suite
-make arch            # architecture rules only
+make test            # full suite (contract tests auto-skip → all green offline)
+make arch            # architecture + hexagonal rules only
 make types           # type coverage
 make browser         # real-browser tests
+make contract        # live vendor contract tests (hits the real API)
 make mutate          # mutation testing (needs coverage driver / `herd coverage`)
 make serve           # boot the app, click through /plans
 make deck            # run the Slidev deck

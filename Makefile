@@ -4,7 +4,7 @@
 
 HERD ?= herd
 
-.PHONY: setup test types arch browser mutate mutate-live deck serve
+.PHONY: setup test types arch browser contract mutate deck serve
 
 ## Install everything (PHP deps, DB, Playwright browser)
 setup:
@@ -28,6 +28,10 @@ arch:
 ## Real-browser tests (Pest 4 + Playwright)
 browser:
 	./vendor/bin/pest --testsuite=Browser
+
+## Live vendor contract tests — hits the real API (run nightly, not per-PR)
+contract:
+	CONTRACT_TESTS=true ./vendor/bin/pest --group=contract
 
 ## Mutation testing on the proration logic — reports 92.86% (one survivor by design)
 mutate:
