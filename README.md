@@ -36,6 +36,7 @@ Xdebug or PCOV instead.
 | **Mutation testing** | `make mutate` | A 100%-line-covered suite still scores **92.86%** — one mutant survives. PHPUnit can't tell you this. |
 | **Type coverage** | `make types` | 100% typed params/returns/properties, no tests executed. |
 | **Browser testing (Pest 4)** | `make browser` | `tests/Browser/PlanSelectionTest.php` drives real Chromium via Playwright — clicks, device simulation, `assertNoSmoke()`. The thing PHPUnit fundamentally cannot do. |
+| **Parallel testing** | `make parallel` | `pest --parallel` spreads tests across CPU cores (ParaTest) — the one feature `product-catalogue` already uses to keep CI fast. Pest 4 adds `--shard` for fanning across machines. |
 
 ---
 
@@ -123,6 +124,7 @@ Export a PDF fallback for screen-sharing: `cd deck && npm run export` (installs 
 
 ```bash
 make test            # full suite (contract tests auto-skip → all green offline)
+make parallel        # full suite across CPU cores (pest --parallel)
 make arch            # architecture + hexagonal rules only
 make types           # type coverage
 make browser         # real-browser tests

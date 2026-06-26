@@ -4,7 +4,7 @@
 
 HERD ?= herd
 
-.PHONY: setup test types arch browser contract mutate deck serve
+.PHONY: setup test parallel types arch browser contract mutate deck serve
 
 ## Install everything (PHP deps, DB, Playwright browser)
 setup:
@@ -16,6 +16,10 @@ setup:
 ## The whole suite (Unit + Feature + Arch + Browser)
 test:
 	./vendor/bin/pest
+
+## The whole suite across CPU cores — what product-catalogue uses to keep CI fast
+parallel:
+	./vendor/bin/pest --parallel
 
 ## 100% type coverage report (no tests executed)
 types:

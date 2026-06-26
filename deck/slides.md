@@ -630,6 +630,53 @@ errors and broken images for free. Also supports visual snapshots and --shard fo
 
 ---
 
+# The one feature we *already* use ⚡
+
+`product-catalogue` runs `pest --parallel` in CI — it's the reason our pipeline is fast.
+
+<div class="grid grid-cols-2 gap-6 pt-4 text-sm">
+<div>
+
+```bash
+./vendor/bin/pest --parallel
+```
+
+- Spreads tests across **CPU cores** (ParaTest under the hood)
+- Laravel gives each worker its **own test database** (`TEST_TOKEN`)
+- Scales with suite size — this 52-test demo: `3.6s → 2.8s`; a 1,000-test suite is the real payoff
+
+</div>
+<div v-click>
+
+**Pest 4 adds sharding:**
+```bash
+pest --shard=1/4   # CI machine 1 of 4
+```
+
+- Split the suite across **machines**, not just cores
+- Browser tests parallelise too
+- `parallel` (within a box) × `shard` (across boxes)
+
+</div>
+</div>
+
+<div v-click class="pt-5 text-center">
+
+⚠️ The price of admission: tests must be **isolated** — no order dependence, no shared global state.
+
+</div>
+
+<!--
+The callback that ties the whole talk together: parallel is the ONE Pest feature we already
+rely on — and we adopted it purely for speed, without touching the ergonomics. Be honest about
+the numbers: on this tiny demo the win is small (process bootstrap dominates); the payoff scales
+with suite size, which is exactly why our big product-catalogue suite benefits. Sharding (Pest 4)
+is the next lever for CI: parallel uses the cores on one machine, shard fans across machines.
+The catch with both: test isolation — flaky, order-dependent tests surface immediately.
+-->
+
+---
+
 # How we'd adopt it (no big bang)
 
 <div class="text-lg leading-relaxed pt-4">
