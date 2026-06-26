@@ -357,7 +357,7 @@ arch('only adapters may touch the HTTP client')   // 👈 the keystone
 
 <div v-click class="pt-2 text-center text-xl">
 
-The last rule guarantees **every external call has exactly one seam** — mockable, swappable, testable.
+The last rule guarantees **every call to a vendor goes through one adapter class** — the single place to fake in tests, swap the vendor, or fix a breaking change.
 
 </div>
 
@@ -381,7 +381,7 @@ Now: how do we make sure a vendor's accidental breaking change can't reach prod 
 
 ---
 
-# One vendor, one seam
+# One vendor, one adapter class
 
 ```php {all|1-4|6-19|21-22}{maxHeight:'380px'}
 // 1. The PORT — what the domain needs (no vendor in sight)

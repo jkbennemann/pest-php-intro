@@ -48,7 +48,7 @@ arch()->preset()->php();
  |--------------------------------------------------------------------------
  | These encode the design decisions a DDD / hexagonal team makes on a
  | whiteboard — and make the build fail the moment a dependency points the
- | wrong way. Together they guarantee a single, testable seam to every vendor.
+ | wrong way. Together they force every vendor behind a single adapter class.
  */
 
 arch('the domain core depends on no framework facade and no vendor adapter')
@@ -64,7 +64,8 @@ arch('vendor adapters implement a port')
     ->toImplement('App\Billing\Ports\ExchangeRateProvider');
 
 // The keystone for safe API integrations: nothing may call the HTTP client
-// except an adapter, so EVERY external call has one mockable, contract-tested seam.
+// except an adapter, so every vendor call goes through one class you can fake in
+// tests and pin with a contract test.
 arch('only adapters may touch the HTTP client')
     ->expect('Illuminate\Support\Facades\Http')
     ->toOnlyBeUsedIn('App\Infrastructure');

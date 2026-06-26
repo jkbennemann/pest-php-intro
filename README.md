@@ -86,9 +86,10 @@ The exchange-rate feature is a deliberate **ports & adapters** slice:
 - **Adapter** (`app/Infrastructure/Billing/FrankfurterExchangeRateProvider.php`) — the only class that
   knows the vendor URL and parses its payload; the only class allowed to call `Http`.
 - **Architecture tests** make that law: `arch('only adapters may touch the HTTP client')`. So every
-  external call has exactly one mockable, contract-tested seam.
+  call to the vendor goes through that one adapter class — the single place to fake in tests, swap the
+  vendor, or fix a breaking change.
 
-That seam is tested at three levels:
+That adapter is tested at three levels:
 
 1. **Domain** — fake the port (`tests/Unit/PriceConverterTest.php`): fast, offline, deterministic.
 2. **Adapter** — `Http::fake()` (`tests/Feature/ExchangeRateAdapterTest.php`): pins how we parse the payload,
