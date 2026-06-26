@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@slidev/cli": "latest",
-    "@slidev/theme-seriph": "latest"
+    "@slidev/theme-seriph": "latest",
+    "playwright-chromium": "^1.61.1"
   }
 }

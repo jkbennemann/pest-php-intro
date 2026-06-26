@@ -169,7 +169,7 @@ vocabulary so the examples feel familiar: Plan, Subscription, proration, partner
 
 # Expectations + datasets — the core
 
-```php {all|1-6|8|18-25}{maxHeight:'380px'}
+```php {all|1-4|10|11-19}{maxHeight:'380px'}
 it('charges the prorated difference on an upgrade', function (
     int $currentCents, int $newCents,
     int $daysRemaining, int $daysInPeriod, int $expectedCents,
@@ -240,7 +240,7 @@ partner tier. They chain, they're reusable, they're defined in one place.
 
 # Laravel feature tests stay first-class
 
-```php {all|1-4|6-16}{maxHeight:'400px'}
+```php {all|1-4|6-13|14-17}{maxHeight:'400px'}
 beforeEach(function () {
     $this->customer = Customer::factory()->create();
     $this->plan = Plan::factory()->pro()->create(); // €12.99/mo
@@ -275,7 +275,7 @@ Pest just gives you beforeEach() and datasets on top. Migration cost for feature
 
 # Architecture testing 🧱
 
-```php {all|1-3|5-8|10-12}{maxHeight:'360px'}
+```php {all|1-2|4-6|8-9|11}{maxHeight:'360px'}
 arch('our code declares strict types')
     ->expect('App')->toUseStrictTypes();
 
@@ -378,7 +378,7 @@ Now: how do we make sure a vendor's accidental breaking change can't reach prod 
 
 # One vendor, one seam
 
-```php {all|1-9|11-16|18-19}{maxHeight:'380px'}
+```php {all|1-4|6-19|21-22}{maxHeight:'380px'}
 // 1. The PORT — what the domain needs (no vendor in sight)
 interface ExchangeRateProvider {
     public function rateFor(string $currencyCode): float;
