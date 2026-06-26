@@ -133,3 +133,9 @@ make mutate          # mutation testing (needs coverage driver / `herd coverage`
 make serve           # boot the app, click through /plans
 make deck            # run the Slidev deck
 ```
+
+## Resources
+
+- **Pest docs:** https://pestphp.com/docs
+- **Pest 4 / browser testing:** https://pestphp.com/docs/browser-testing
+- **Install in your own project:** `composer require pestphp/pest --dev --with-all-dependencies && ./vendor/bin/pest --init`

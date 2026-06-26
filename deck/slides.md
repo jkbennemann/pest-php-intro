@@ -721,6 +721,49 @@ extra capabilities (arch / mutate / type-coverage / browser) are the real argume
 -->
 
 ---
+
+# Quick start — in your own project 🚀
+
+```bash
+# 1. Install Pest — runs alongside an existing PHPUnit suite
+composer require pestphp/pest --dev --with-all-dependencies
+./vendor/bin/pest --init          # scaffolds tests/Pest.php + phpunit.xml
+
+# 2. Add the plugins you want (arch is built in)
+composer require --dev \
+  pestphp/pest-plugin-laravel \
+  pestphp/pest-plugin-mutate \
+  pestphp/pest-plugin-type-coverage \
+  pestphp/pest-plugin-browser
+
+# 3. Browser testing only: install the Playwright runtime
+npm install playwright && npx playwright install chromium
+```
+
+<div class="grid grid-cols-2 gap-6 pt-2 text-sm">
+<div>
+
+Your first test:
+```php
+it('works', fn () => expect(true)->toBeTrue());
+```
+
+</div>
+<div>
+
+📖 **Docs:** [pestphp.com/docs](https://pestphp.com/docs)
+🌐 **Browser testing:** [pestphp.com/docs/browser-testing](https://pestphp.com/docs/browser-testing)
+
+</div>
+</div>
+
+<!--
+The "you can do this Monday" slide. Point out: step 1 alone is enough — Pest runs next to
+your existing PHPUnit tests immediately. Plugins are opt-in. Browser is the only one that
+needs the Node/Playwright runtime. Everything here is on pestphp.com/docs.
+-->
+
+---
 layout: center
 class: text-center
 ---
@@ -738,7 +781,7 @@ make mutate    # 92.86% → fix it live → 100%
 
 <div class="pt-8 opacity-70">
 
-pestphp.com · Pest 4 · Laravel 13
+📖 [pestphp.com/docs](https://pestphp.com/docs) · Pest 4 · Laravel 13
 
 </div>
 
